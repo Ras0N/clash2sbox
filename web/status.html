@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>状态 · clash2sbox</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div>
+        <h1>clash2sbox</h1>
+        <p class="sub">访客状态页 · 只读</p>
+      </div>
+      <div class="auth-bar" id="auth-bar">
+        <span class="badge muted">访客</span>
+        <a class="ghost-link" id="admin-link" href="/login.html">管理员登录</a>
+      </div>
+    </header>
+
+    <section class="card status-hero">
+      <div class="status-row">
+        <div>
+          <div class="label">运行状态</div>
+          <div id="run-state" class="value">加载中…</div>
+        </div>
+        <div>
+          <div class="label">版本</div>
+          <div id="ver" class="value mono">-</div>
+        </div>
+        <div>
+          <div class="label">本地端口</div>
+          <div id="listen" class="value">-</div>
+        </div>
+      </div>
+      <div class="uptime-block">
+        <div class="label">已运行</div>
+        <div id="uptime" class="uptime">--</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>摘要</h2>
+      <div class="stats-grid">
+        <div class="stat"><span class="label">订阅</span><span id="sub-count" class="value">-</span></div>
+        <div class="stat"><span class="label">启用</span><span id="enabled-count" class="value">-</span></div>
+        <div class="stat"><span class="label">已缓存</span><span id="cached-count" class="value">-</span></div>
+        <div class="stat"><span class="label">节点合计</span><span id="node-total" class="value">-</span></div>
+        <div class="stat"><span class="label">TUN</span><span id="tun" class="value">-</span></div>
+        <div class="stat"><span class="label">Mixed</span><span id="mixed" class="value">-</span></div>
+      </div>
+      <p class="meta" id="last-ok" style="margin-top:1rem">上次成功刷新：-</p>
+    </section>
+  </main>
+  <script src="/auth.js"></script>
+  <script>
+    (async () => {
+      const $ = (sel) => document.querySelector(sel);
+      const setErr = (msg) => {
+        const el = $("#run-state");
+        if (el) {
+          el.textContent = "不可用";
+          el.className = "value err-text";
+        }
+        const up = $("#uptime");
+        if (up) up.textContent = msg || "加载失败";
+      };
+      try {
+        if (!window.ClashAuth) {
+          setErr("auth.js 未加载，请强制刷新或重新编译服务端");
+          return;
+        }
+        const { api, startUptimeClock } = window.ClashAuth;
+        let uptimeTimer = null;
+
+        async function doLogout() {
+          try {
+            await api("/api/logout", { method: "POST", body: "{}" });
+          } catch (_) {}
+          location.replace("/status.html");
+        }
+
+        async function load() {
+          const st = await api("/api/status");
+          const ok = !!st.ok;
+          const el = $("#run-state");
+          el.textContent = ok ? "正常" : "异常";
+          el.className = "value " + (ok ? "ok-text" : "err-text");
+          $("#ver").textContent = "v" + (st.version || "?");
+          // 不展示 IP/端口，仅提示本地监听是否成功
+          const listenEl = $("#listen");
+          if (ok && st.listen_ok !== false) {
+            listenEl.textContent = "监听成功";
+            listenEl.className = "value ok-text";
+          } else {
+            listenEl.textContent = "未监听";
+            listenEl.className = "value err-text";
+          }
+          $("#sub-count").textContent = st.subscription_count ?? "-";
+          $("#enabled-count").textContent = st.enabled_count ?? "-";
+          $("#cached-count").textContent = st.cached_count ?? "-";
+          $("#node-total").textContent = st.node_total ?? "-";
+          $("#tun").textContent = st.tun_enabled ? "on" : "off";
+          $("#mixed").textContent = st.mixed_enabled ? "on" : "off";
+          $("#last-ok").textContent = "上次成功刷新：" + (st.last_success_at
+            ? new Date(st.last_success_at).toLocaleString()
+            : "-");
+          if (uptimeTimer) clearInterval(uptimeTimer);
+          if (st.started_at) {
+            uptimeTimer = startUptimeClock(st.started_at, $("#uptime"));
+          }
+        }
+
+        const me = await api("/api/me");
+        if (me.authenticated && me.role === "admin") {
+          $("#auth-bar").innerHTML =
+            `<span class="badge ok">admin</span>
+             <a class="ghost-link" href="/">进入管理</a>
+             <button type="button" class="ghost" id="logout-btn" style="padding:0.25rem 0.6rem">退出登录</button>`;
+          $("#logout-btn")?.addEventListener("click", doLogout);
+        } else if (me.auth_enabled && !me.guest_enabled) {
+          location.replace("/login.html");
+          return;
+        }
+        await load();
+      } catch (err) {
+        setErr(err && err.message ? err.message : String(err));
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>clash2sbox</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div>
+        <h1>clash2sbox</h1>
+        <p class="sub">Clash 订阅 → Sing-box 1.14+ 配置转换</p>
+      </div>
+      <div class="header-right">
+        <div id="auth-bar" class="auth-bar"></div>
+        <div id="status" class="status">加载中…</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>添加订阅</h2>
+      <form id="add-form" class="form">
+        <label>
+          名称
+          <input name="name" placeholder="我家订阅" />
+        </label>
+        <label>
+          自动刷新（秒，0=仅手动）
+          <input name="refresh_interval_sec" type="number" min="0" value="0" />
+        </label>
+        <label class="grow">
+          订阅地址
+          <input name="url" required placeholder="https://example.com/subscribe" />
+        </label>
+        <label class="grow">
+          User-Agent（可空，用全局默认）
+          <input name="user_agent" placeholder="clash-verge/v2.5.10" />
+        </label>
+        <button type="submit">添加并拉取</button>
+      </form>
+      <p id="form-msg" class="msg" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>全局设置</h2>
+        <button type="button" id="save-settings">保存设置</button>
+      </div>
+      <form id="settings-form" class="form settings">
+        <label>
+          默认 UA
+          <input name="default_ua" />
+        </label>
+        <label>
+          日志级别
+          <input name="log_level" placeholder="info" />
+        </label>
+        <label>
+          Mixed 开启
+          <select name="mixed_enabled">
+            <option value="true">是</option>
+            <option value="false">否</option>
+          </select>
+        </label>
+        <label>
+          Mixed 监听
+          <input name="mixed_listen" />
+        </label>
+        <label>
+          Mixed 端口
+          <input name="mixed_port" type="number" min="1" max="65535" />
+        </label>
+        <label>
+          TUN 开启
+          <select name="tun_enabled">
+            <option value="true">是</option>
+            <option value="false">否</option>
+          </select>
+        </label>
+        <label>
+          TUN stack
+          <input name="tun_stack" placeholder="mixed" />
+        </label>
+        <label>
+          TUN auto_route
+          <select name="tun_auto_route">
+            <option value="true">是</option>
+            <option value="false">否</option>
+          </select>
+        </label>
+        <label>
+          TUN strict_route
+          <select name="tun_strict_route">
+            <option value="true">是</option>
+            <option value="false">否</option>
+          </select>
+        </label>
+        <label>
+          远程 DNS
+          <input name="remote_dns" />
+        </label>
+        <label>
+          本地 DNS
+          <input name="local_dns" />
+        </label>
+        <label>
+          .cn 直连分流
+          <select name="include_cn_direct">
+            <option value="true">是</option>
+            <option value="false">否</option>
+          </select>
+        </label>
+      </form>
+      <p id="settings-msg" class="msg" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>安全设置</h2>
+        <button type="button" id="save-auth">保存安全设置</button>
+      </div>
+      <form id="auth-form" class="form settings">
+        <label>
+          开启鉴权
+          <select name="auth_enabled">
+            <option value="false">否</option>
+            <option value="true">是</option>
+          </select>
+        </label>
+        <label>
+          访客模式
+          <select name="guest_enabled">
+            <option value="true">是</option>
+            <option value="false">否</option>
+          </select>
+        </label>
+        <label>
+          保护订阅 URL
+          <select name="protect_subscribe">
+            <option value="false">否</option>
+            <option value="true">是</option>
+          </select>
+        </label>
+        <label>
+          会话时长（小时）
+          <input name="session_ttl_hours" type="number" min="1" value="168" />
+        </label>
+        <label class="grow">
+          新密码（留空不改，至少 6 位）
+          <input name="new_password" type="password" autocomplete="new-password" placeholder="设置或修改 admin 密码" />
+        </label>
+        <label class="grow">
+          当前密码（修改密码时必填）
+          <input name="current_password" type="password" autocomplete="current-password" placeholder="首次设置可留空" />
+        </label>
+      </form>
+      <p class="meta" id="auth-hint">用户名固定为 admin。开启鉴权前请先用 <code>--set-password</code> 设密。忘记密码用 <code>--reset-auth --set-password</code>。</p>
+      <p id="auth-msg" class="msg" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>备份</h2>
+        <div class="actions" style="margin:0">
+          <button type="button" id="export-backup" class="ghost">导出备份</button>
+          <label class="ghost-file">
+            导入备份
+            <input type="file" id="import-backup" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </div>
+      <p class="meta" style="margin:0">导出包含全局设置与订阅列表（不含节点缓存）。导入默认追加；勾选替换会先清空现有订阅。</p>
+      <label class="inline-check" for="import-replace">
+        <input type="checkbox" id="import-replace" />
+        <span>导入时替换现有订阅</span>
+      </label>
+      <p id="backup-msg" class="msg" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>订阅列表</h2>
+        <button type="button" id="reload" class="ghost">刷新列表</button>
+      </div>
+      <div id="list" class="list">暂无订阅</div>
+    </section>
+
+    <section class="card" id="preview-box" hidden>
+      <div class="row">
+        <h2 id="preview-title">配置预览</h2>
+        <button type="button" id="close-preview" class="ghost">关闭</button>
+      </div>
+      <div id="preview" class="preview"></div>
+    </section>
+  </main>
+  <script src="/auth.js"></script>
+  <script src="/app.js"></script>
+  <noscript>
+    <p style="padding:1rem;color:#f07178">管理页需要启用 JavaScript。未登录请打开 <a href="/status.html">状态页</a> 或 <a href="/login.html">登录</a>。</p>
+  </noscript>
+</body>
+</html>
+
