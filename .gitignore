@@ -1,0 +1,28 @@
+# 运行时数据与 SQLite 库（含密码哈希、订阅 URL/token）
+/data/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# 构建产物
+/bin/
+/dist/
+*.exe
+launcher/bin/
+launcher/obj/
+
+# IDE / 本地环境配置
+.idea/
+.vscode/
+.vs/
+*.user
+.env
+*.log
+launcher/launcher-settings.json
+
+# 本地测试数据（含真实订阅地址、节点域名与 token，勿上传）
+/testdata/
+
+# 内部安全审查文档（不上传）
+/_docs/

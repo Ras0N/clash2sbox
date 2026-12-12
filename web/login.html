@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 · clash2sbox</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script>
+    // 立即去掉误用 GET 提交后留在地址栏的账号密码
+    if (location.search) {
+      history.replaceState(null, "", location.pathname);
+    }
+  </script>
+</head>
+<body>
+  <main class="wrap narrow">
+    <header class="header">
+      <div>
+        <h1>clash2sbox</h1>
+        <p class="sub">管理员登录</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <!-- method=post：JS 失效时也不会把密码写进 URL -->
+      <form id="login-form" class="form stack" method="post" action="/login.html" autocomplete="on">
+        <label>
+          用户名
+          <input name="username" value="admin" readonly />
+        </label>
+        <label>
+          密码
+          <input name="password" type="password" required autocomplete="current-password" placeholder="管理员密码" />
+        </label>
+        <button type="submit">登录</button>
+      </form>
+      <p id="login-msg" class="msg" hidden></p>
+      <p class="meta" style="margin-top:0.85rem; display:flex; gap:0.85rem; flex-wrap:wrap">
+        <a href="/forgot.html">忘记密码？</a>
+        <a href="/setup.html">尚未设置密码？</a>
+        <a href="/status.html">以访客模式浏览</a>
+      </p>
+    </section>
+  </main>
+  <script src="/auth.js"></script>
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const msg = $("#login-msg");
+    const form = $("#login-form");
+
+    function showErr(text) {
+      msg.hidden = false;
+      msg.className = "msg err";
+      msg.textContent = text;
+    }
+
+    if (!window.ClashAuth) {
+      showErr("auth.js 加载失败，请强制刷新页面 (Ctrl+F5) 或重新编译服务端");
+    } else {
+      const { api } = window.ClashAuth;
+
+      (async () => {
+        try {
+          const me = await api("/api/me");
+          if (me.authenticated && me.role === "admin") {
+            location.replace("/");
+          }
+        } catch (err) {
+          showErr(err.message || "无法连接服务");
+        }
+      })();
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const fd = new FormData(form);
+        const btn = form.querySelector("button[type=submit]");
+        if (btn) btn.disabled = true;
+        try {
+          await api("/api/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: fd.get("username") || "admin",
+              password: fd.get("password") || "",
+            }),
+          });
+          location.replace("/");
+        } catch (err) {
+          const hint = (err && err.message) || "登录失败";
+          if (/password not configured/i.test(hint)) {
+            showErr("尚未设置密码：请在服务器执行 --set-password，详见 /setup.html");
+          } else {
+            showErr(hint);
+          }
+          if (btn) btn.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

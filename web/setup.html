@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>首次设置 · clash2sbox</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="wrap narrow">
+    <header class="header">
+      <div>
+        <h1>clash2sbox</h1>
+        <p class="sub">首次设置说明</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 style="margin-top:0">Web 端不再提供首次设密</h2>
+      <p class="meta" style="margin:0 0 0.85rem; line-height:1.55">
+        为防止公网抢注管理员账号，<code>/api/setup</code> 已关闭。
+        请在<strong>运行本服务的机器上</strong>用命令行设置密码后再登录。
+      </p>
+
+      <h2>在服务器上设置密码</h2>
+      <pre class="code-block">./bin/clash2sbox.exe --set-password "你的密码"</pre>
+      <p class="meta" style="margin:0.75rem 0">若需清空后重设（必须同时给出新密码）：</p>
+      <pre class="code-block">./bin/clash2sbox.exe --reset-auth --set-password "新密码"</pre>
+
+      <ol class="help-steps" style="margin-top:1rem">
+        <li>用上述命令写入密码并启动服务。</li>
+        <li>打开 <a href="/login.html">登录页</a>，用户名固定为 <code>admin</code>。</li>
+      </ol>
+
+      <div class="actions" style="margin-top:1.25rem">
+        <a class="ghost-link" href="/login.html">去登录</a>
+        <span class="meta">·</span>
+        <a class="ghost-link" href="/forgot.html">忘记密码说明</a>
+        <span class="meta">·</span>
+        <a class="ghost-link" href="/status.html">访客状态页</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

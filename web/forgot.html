@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>忘记密码 · clash2sbox</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="wrap narrow">
+    <header class="header">
+      <div>
+        <h1>clash2sbox</h1>
+        <p class="sub">忘记密码说明</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 style="margin-top:0">Web 管理端不提供找回密码</h2>
+      <p class="meta" style="margin:0 0 0.85rem; line-height:1.55">
+        为降低被远程滥用的风险，后台登录页<strong>不会</strong>发送重置邮件、短信或在线自助改密。
+        若忘记管理员密码，请到<strong>运行本服务的机器上</strong>用命令行重置，并同时设置新密码。
+      </p>
+
+      <h2>在服务器上重置</h2>
+      <ol class="help-steps">
+        <li>停止当前正在运行的 clash2sbox 进程。</li>
+        <li>清除旧凭据并写入新密码（两项必须一起使用）：</li>
+      </ol>
+      <pre class="code-block">./bin/clash2sbox.exe --reset-auth --set-password "新密码"</pre>
+      <p class="meta" style="margin:0.75rem 0">或仅覆盖密码后继续启动：</p>
+      <pre class="code-block">./bin/clash2sbox.exe --set-password "新密码"</pre>
+      <ol class="help-steps" start="3">
+        <li>回到 <a href="/login.html">登录页</a>，使用新密码登录。</li>
+      </ol>
+
+      <p class="meta" style="margin-top:1.1rem">
+        仅能访问本机或已获服务器 shell 权限的人可完成重置；这是预期行为。
+      </p>
+
+      <div class="actions" style="margin-top:1.25rem">
+        <a class="ghost-link" href="/login.html">返回登录</a>
+        <span class="meta">·</span>
+        <a class="ghost-link" href="/setup.html">首次设密说明</a>
+        <span class="meta">·</span>
+        <a class="ghost-link" href="/status.html">访客状态页</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
